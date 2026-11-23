@@ -1414,6 +1414,12 @@
     <string name="font_error_storage">The system couldn\'t save the font. Check that there is free storage and try again.</string>
     <string name="font_error_unreadable">Couldn\'t read this font file. Fonts must be .ttf or .otf files of up to %1$d MB.</string>
     <string name="font_install_failed">Couldn\'t install the font (error %1$d)</string>
+    <string name="font_apply_systemui_message">Apps switch to %1$s right away. The status bar, lock screen and quick settings switch after SystemUI restarts.</string>
+    <string name="font_apply_reboot_message">This removes your custom font and switches to %1$s. A reboot is needed before every app uses the new font.</string>
+    <string name="font_apply_restart_now">Apply and restart SystemUI</string>
+    <string name="font_apply_restart_later">Apply, restart later</string>
+    <string name="font_apply_reboot_now">Apply and reboot</string>
+    <string name="font_apply_reboot_later">Apply, reboot later</string>
     <string name="sound_preview_play">Play preview</string>
     <string name="sound_preview_stop">Stop preview</string>
     <string name="reboot_required_custom_font_title">Reboot required for custom font</string>

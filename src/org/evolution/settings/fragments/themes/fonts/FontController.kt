@@ -95,9 +95,10 @@ class FontController(private val context: Context) {
 
     /**
      * Switches from the font [old] (a package, or [CUSTOM_KEY]) to the overlay [pkg]. Leaving a
-     * custom font removes it and needs a reboot; an overlay swap only restarts SystemUI.
+     * custom font removes it and needs a reboot; an overlay swap only restarts SystemUI. [label]
+     * names the font in the dialog.
      */
-    fun apply(ctx: Context, old: String, pkg: String, onChanged: () -> Unit) {
+    fun apply(ctx: Context, old: String, pkg: String, label: String, onChanged: () -> Unit) {
         if (busy) return
         val reboot = old == CUSTOM_KEY
         ctx.showChoiceDialog(
@@ -105,13 +106,15 @@ class FontController(private val context: Context) {
                 if (reboot) R.string.reboot_required_title else R.string.systemui_restart_title
             ),
             message = ctx.getString(
-                if (reboot) R.string.reboot_required_message else R.string.systemui_restart_message
+                if (reboot) R.string.font_apply_reboot_message
+                else R.string.font_apply_systemui_message,
+                label
             ),
             confirmText = ctx.getString(
-                if (reboot) R.string.action_reboot_now else R.string.action_yes
+                if (reboot) R.string.font_apply_reboot_now else R.string.font_apply_restart_now
             ),
             laterText = ctx.getString(
-                if (reboot) R.string.action_later else R.string.systemui_restart_not_now
+                if (reboot) R.string.font_apply_reboot_later else R.string.font_apply_restart_later
             ),
             onConfirm = {
                 applyOverlayInBackground(

@@ -78,9 +78,11 @@ import java.util.Date
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.evolution.settings.fragments.lockscreen.ClockUtils
 import org.evolution.settings.fragments.lockscreen.ComposeToViewNestedScrollBridge
 import org.evolution.settings.fragments.miscellaneous.ExpressiveCorners
 import org.evolution.settings.fragments.miscellaneous.insetFocusRing
+import org.evolution.settings.fragments.miscellaneous.rememberClickSound
 
 /** Where the download of the selected style stands, for the Apply button and the preview. */
 private sealed interface LoadState {
@@ -202,6 +204,7 @@ private fun OnlineFontPickerScreen(
     }
 
     val hostView = LocalView.current
+    val clickSound = rememberClickSound()
     val nestedScrollInterop = remember(hostView) { ComposeToViewNestedScrollBridge(hostView) }
     DisposableEffect(nestedScrollInterop) {
         onDispose { nestedScrollInterop.stop() }
@@ -265,7 +268,10 @@ private fun OnlineFontPickerScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Button(onClick = { listAttempt++ }) {
+                        Button(onClick = {
+                            clickSound()
+                            listAttempt++
+                        }) {
                             Text(stringResource(R.string.font_online_retry))
                         }
                     }
@@ -342,8 +348,11 @@ private fun OnlineStage(
                         Date()
                     )
                 view.findViewById<View>(R.id.font_tabs).visibility = View.GONE
-                view.findViewById<TextView>(R.id.font_preview_apply)
-                    .setOnClickListener { latestOnApply() }
+                // The view plays the click sound itself; the haptic tick is the clock picker's.
+                view.findViewById<TextView>(R.id.font_preview_apply).setOnClickListener {
+                    ClockUtils.performClickFeedback(it, confirm = true)
+                    latestOnApply()
+                }
             }
         },
         update = { view ->
@@ -401,8 +410,12 @@ private fun OnlineFontCard(
         value = repo.preview(font) ?: value
     }
     val family = remember(typeface) { typeface?.let { FontFamily(it) } }
+    val clickSound = rememberClickSound()
     Card(
-        onClick = onClick,
+        onClick = {
+            clickSound()
+            onClick()
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(112.dp)

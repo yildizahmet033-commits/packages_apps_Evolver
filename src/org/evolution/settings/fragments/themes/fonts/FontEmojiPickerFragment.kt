@@ -81,9 +81,11 @@ import java.util.Date
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.evolution.settings.fragments.lockscreen.ClockUtils
 import org.evolution.settings.fragments.lockscreen.ComposeToViewNestedScrollBridge
 import org.evolution.settings.fragments.miscellaneous.ExpressiveCorners
 import org.evolution.settings.fragments.miscellaneous.insetFocusRing
+import org.evolution.settings.fragments.miscellaneous.rememberClickSound
 
 private const val TAB_FONTS = 0
 private const val TAB_EMOJI = 1
@@ -138,7 +140,13 @@ class FontEmojiPickerFragment : Fragment() {
                     emoji = emojiData.value,
                     fontBusy = fonts.busy,
                     onApplyFont = { option ->
-                        fonts.apply(requireContext(), fontData.value.appliedKey, option.key, ::reload)
+                        fonts.apply(
+                            requireContext(),
+                            fontData.value.appliedKey,
+                            option.key,
+                            option.label,
+                            ::reload
+                        )
                     },
                     onApplyEmoji = { option ->
                         emoji.apply(
@@ -351,8 +359,11 @@ private fun PreviewStage(
                     .setOnClickListener { latestOnTab(TAB_FONTS) }
                 view.findViewById<TextView>(R.id.font_tab_emoji)
                     .setOnClickListener { latestOnTab(TAB_EMOJI) }
-                view.findViewById<TextView>(R.id.font_preview_apply)
-                    .setOnClickListener { latestOnApply() }
+                // The view plays the click sound itself; the haptic tick is the clock picker's.
+                view.findViewById<TextView>(R.id.font_preview_apply).setOnClickListener {
+                    ClockUtils.performClickFeedback(it, confirm = true)
+                    latestOnApply()
+                }
             }
         },
         update = { view ->
@@ -398,8 +409,12 @@ private fun StyleCard(
     onClick: () -> Unit
 ) {
     val family = remember(option.typeface) { option.typeface?.let { FontFamily(it) } }
+    val clickSound = rememberClickSound()
     Card(
-        onClick = onClick,
+        onClick = {
+            clickSound()
+            onClick()
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(112.dp)
@@ -455,8 +470,12 @@ private fun StyleCard(
 
 @Composable
 private fun ActionCard(label: String, icon: ImageVector, onClick: () -> Unit) {
+    val clickSound = rememberClickSound()
     Card(
-        onClick = onClick,
+        onClick = {
+            clickSound()
+            onClick()
+        },
         modifier = Modifier
             .fillMaxWidth()
             .height(112.dp)
