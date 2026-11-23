@@ -1385,6 +1385,7 @@
     <string name="font_preview_quote">Fear is the enemy of innovation.</string>
     <string name="add_font">Add font</string>
     <string name="font_applied">Applied</string>
+    <string name="font_applying">Applying…</string>
     <string name="font_tab_emoji">Emoji</string>
     <string name="font_filter_all">All</string>
     <string name="font_filter_sans">Sans</string>

@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -135,6 +136,7 @@ class FontEmojiPickerFragment : Fragment() {
                     startTab = startTab,
                     fonts = fontData.value,
                     emoji = emojiData.value,
+                    fontBusy = fonts.busy,
                     onApplyFont = { option ->
                         fonts.apply(requireContext(), fontData.value.appliedKey, option.key, ::reload)
                     },
@@ -146,7 +148,7 @@ class FontEmojiPickerFragment : Fragment() {
                             onChanged = ::reload
                         )
                     },
-                    onAddFont = { fontLauncher.launch(FONT_TYPES) },
+                    onAddFont = { if (!fonts.busy) fontLauncher.launch(FONT_TYPES) },
                     onBrowseOnline = {
                         SubSettingLauncher(requireContext())
                             .setDestination(OnlineFontPickerFragment::class.java.name)
@@ -198,6 +200,7 @@ private fun FontEmojiPickerScreen(
     startTab: Int,
     fonts: TabData,
     emoji: TabData,
+    fontBusy: Boolean,
     onApplyFont: (StyleOption) -> Unit,
     onApplyEmoji: (StyleOption) -> Unit,
     onAddFont: () -> Unit,
@@ -215,7 +218,14 @@ private fun FontEmojiPickerScreen(
     val previewKey = if (emojiTab) emojiPreview else fontPreview
     val shown = data.options.firstOrNull { it.key == (previewKey ?: data.appliedKey) }
         ?: data.options.firstOrNull()
-        ?: return
+        ?: run {
+            // Until the first load is in, there is nothing to preview or pick.
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+            return
+        }
+    val busy = fontBusy && !emojiTab
 
     val hostView = LocalView.current
     val nestedScrollInterop = remember(hostView) { ComposeToViewNestedScrollBridge(hostView) }
@@ -240,7 +250,8 @@ private fun FontEmojiPickerScreen(
             emojiTab = emojiTab,
             option = shown,
             applied = shown.key == data.appliedKey,
-            canApply = shown.key != data.appliedKey && shown.key != customKey,
+            busy = busy,
+            canApply = !busy && shown.key != data.appliedKey && shown.key != customKey,
             filters = if (emojiTab) emptyList() else filters,
             filter = filter,
             onFilter = { filter = it },
@@ -314,6 +325,7 @@ private fun PreviewStage(
     emojiTab: Boolean,
     option: StyleOption,
     applied: Boolean,
+    busy: Boolean,
     canApply: Boolean,
     filters: List<FontCategory?>,
     filter: FontCategory?,
@@ -362,7 +374,13 @@ private fun PreviewStage(
             view.findViewById<TextView>(R.id.font_tab_emoji).isSelected = emojiTab
             updateFilterChips(view, filters, filter) { latestOnFilter(it) }
             view.findViewById<TextView>(R.id.font_preview_apply).apply {
-                setText(if (applied) R.string.font_applied else R.string.apply)
+                setText(
+                    when {
+                        busy -> R.string.font_applying
+                        applied -> R.string.font_applied
+                        else -> R.string.apply
+                    }
+                )
                 isSelected = canApply
                 isEnabled = canApply
                 alpha = if (canApply) 1f else 0.6f

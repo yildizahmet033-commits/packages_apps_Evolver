@@ -117,6 +117,7 @@ class OnlineFontPickerFragment : Fragment() {
             SettingsTheme {
                 OnlineFontPickerScreen(
                     repo = repo,
+                    busy = fonts.busy,
                     onInstall = { file ->
                         fonts.installFile(file, this@OnlineFontPickerFragment.lifecycleScope) {}
                     }
@@ -132,7 +133,11 @@ class OnlineFontPickerFragment : Fragment() {
 }
 
 @Composable
-private fun OnlineFontPickerScreen(repo: OnlineFontRepository, onInstall: (File) -> Unit) {
+private fun OnlineFontPickerScreen(
+    repo: OnlineFontRepository,
+    busy: Boolean,
+    onInstall: (File) -> Unit
+) {
     var families by remember { mutableStateOf<List<OnlineFont>?>(null) }
     var failed by remember { mutableStateOf(false) }
     var listAttempt by remember { mutableIntStateOf(0) }
@@ -214,6 +219,7 @@ private fun OnlineFontPickerScreen(repo: OnlineFontRepository, onInstall: (File)
             categories = categoryLabels,
             category = category,
             onCategory = { category = it },
+            busy = busy,
             onApply = {
                 when (val state = load.value) {
                     is LoadState.Ready -> onInstall(state.file)
@@ -317,6 +323,7 @@ private fun OnlineStage(
     categories: List<String>,
     category: Int,
     onCategory: (Int) -> Unit,
+    busy: Boolean,
     onApply: () -> Unit
 ) {
     val latestOnApply by rememberUpdatedState(onApply)
@@ -371,9 +378,9 @@ private fun OnlineStage(
                     is LoadState.Loading ->
                         context.getString(R.string.font_online_progress, (load.progress * 100).toInt())
                     LoadState.Failed -> context.getString(R.string.font_online_retry)
-                    else -> context.getString(R.string.apply)
+                    else -> context.getString(if (busy) R.string.font_applying else R.string.apply)
                 }
-                val enabled = ready || load == LoadState.Failed
+                val enabled = !busy && (ready || load == LoadState.Failed)
                 isSelected = enabled
                 isEnabled = enabled
                 alpha = if (enabled) 1f else 0.6f

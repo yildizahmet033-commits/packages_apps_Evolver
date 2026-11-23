@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -45,6 +48,10 @@ class FontController(private val context: Context) {
 
     private val themeUtils = ThemeUtils.getInstance(context)
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    /** True while a font is being applied or installed; the pages hold Apply back meanwhile. */
+    var busy by mutableStateOf(false)
+        private set
 
     private val defaultLabel: String get() = context.getString(R.string.font_default)
 
@@ -91,6 +98,7 @@ class FontController(private val context: Context) {
      * custom font removes it and needs a reboot; an overlay swap only restarts SystemUI.
      */
     fun apply(ctx: Context, old: String, pkg: String, onChanged: () -> Unit) {
+        if (busy) return
         val reboot = old == CUSTOM_KEY
         ctx.showChoiceDialog(
             title = ctx.getString(
@@ -125,15 +133,22 @@ class FontController(private val context: Context) {
                 }
             },
             onLater = {
+                busy = true
                 Thread({
-                    if (reboot) ExternalFontInstaller(ctx).resetFontUpdates()
-                    mainHandler.post {
-                        if (reboot) clearCustomFontState()
-                        themeUtils.setOverlayEnabled(
-                            CATEGORY, if (reboot) appliedPackage() else old, old
-                        )
-                        themeUtils.setOverlayEnabled(CATEGORY, pkg, "android")
-                        onChanged()
+                    try {
+                        if (reboot) ExternalFontInstaller(ctx).resetFontUpdates()
+                        mainHandler.post {
+                            busy = false
+                            if (reboot) clearCustomFontState()
+                            themeUtils.setOverlayEnabled(
+                                CATEGORY, if (reboot) appliedPackage() else old, old
+                            )
+                            themeUtils.setOverlayEnabled(CATEGORY, pkg, "android")
+                            onChanged()
+                        }
+                    } catch (e: Exception) {
+                        Log.e(TAG, "Failed to apply font overlay", e)
+                        mainHandler.post { busy = false }
                     }
                 }, "FontOverlay").start()
             },
@@ -142,9 +157,15 @@ class FontController(private val context: Context) {
 
     /** Loads the picked font file, shows a preview of it and installs it once confirmed. */
     fun importFont(uri: Uri, scope: CoroutineScope, onChanged: () -> Unit) {
+        if (busy) return
         val installer = ExternalFontInstaller(context)
+        busy = true
         scope.launch {
-            val typeface = installer.loadTypefaceFromUri(uri)
+            val typeface = try {
+                installer.loadTypefaceFromUri(uri)
+            } finally {
+                busy = false
+            }
             if (typeface == null) {
                 Toast.makeText(context, R.string.toast_invalid_font_file, Toast.LENGTH_SHORT).show()
                 return@launch
@@ -205,7 +226,24 @@ class FontController(private val context: Context) {
         scope: CoroutineScope,
         onChanged: () -> Unit
     ) {
-        scope.launch { finishInstall(installer.installFontFromUri(uri), onChanged) }
+        launchInstall(scope, onChanged) { installer.installFontFromUri(uri) }
+    }
+
+    /** Runs [install] with [busy] set, then shows what came of it. */
+    private fun launchInstall(
+        scope: CoroutineScope,
+        onChanged: () -> Unit,
+        install: suspend () -> InstallResult
+    ) {
+        if (busy) return
+        busy = true
+        scope.launch {
+            try {
+                finishInstall(install(), onChanged)
+            } finally {
+                busy = false
+            }
+        }
     }
 
     /**
@@ -220,7 +258,7 @@ class FontController(private val context: Context) {
             confirmText = context.getString(R.string.add_font),
             laterText = context.getString(android.R.string.cancel),
             onConfirm = {
-                scope.launch { finishInstall(installer.installFontFromFile(file), onChanged) }
+                launchInstall(scope, onChanged) { installer.installFontFromFile(file) }
             },
             onLater = {},
         )
@@ -261,15 +299,22 @@ class FontController(private val context: Context) {
         onFailed: () -> Unit,
         onDone: () -> Unit
     ) {
+        busy = true
         Thread({
             try {
                 if (resetCustom) ExternalFontInstaller(ctx).resetFontUpdates()
                 themeUtils.setOverlayEnabled(CATEGORY, oldPkg, oldPkg)
                 themeUtils.setOverlayEnabled(CATEGORY, newPkg, "android")
-                mainHandler.post { onDone() }
+                mainHandler.post {
+                    busy = false
+                    onDone()
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to apply font overlay", e)
-                mainHandler.post { onFailed() }
+                mainHandler.post {
+                    busy = false
+                    onFailed()
+                }
             }
         }, "FontOverlay").start()
     }
