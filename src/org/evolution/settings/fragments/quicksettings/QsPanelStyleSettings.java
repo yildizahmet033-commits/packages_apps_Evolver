@@ -34,6 +34,7 @@ public class QsPanelStyleSettings extends SettingsPreferenceFragment implements
     private static final String KEY_QS_NOTHING_COLOR_STYLE = "qs_nothing_color_style";
     private static final String KEY_QS_PANEL_STYLE = "qs_panel_style";
     private static final String KEY_QS_PANEL_STYLE_THUMBS = "qs_panel_style_thumbs";
+    private static final String KEY_QS_REMIX_LOCKSCREEN_MEDIA = "qs_remix_lockscreen_media_style";
     private static final String KEY_QS_REMIX_STYLE = "qs_remix_style";
     private static final String KEY_QS_TILE_ICON_SHAPE = "qs_tile_icon_shape";
     private static final String KEY_QS_TILE_LABEL_HIDE = "qs_tile_label_hide";
@@ -49,6 +50,7 @@ public class QsPanelStyleSettings extends SettingsPreferenceFragment implements
     private final QsStylePreviewView[] mQsStyleThumbs = new QsStylePreviewView[5];
     private Preference mQsColorOSMediaArtFill;
     private Preference mQsNothingColorStyle;
+    private Preference mQsRemixLockscreenMedia;
     private Preference mQsRemixStyle;
     private final ArrayList<QsRemixLookPreference> mRemixLooks = new ArrayList<>();
     private Preference mQsTileIconShape;
@@ -71,6 +73,7 @@ public class QsPanelStyleSettings extends SettingsPreferenceFragment implements
         mQsNothingColorStyle = findPreference(KEY_QS_NOTHING_COLOR_STYLE);
         mQsNothingColorStyle.setOnPreferenceChangeListener(this);
         mQsRemixStyle = findPreference(KEY_QS_REMIX_STYLE);
+        mQsRemixLockscreenMedia = findPreference(KEY_QS_REMIX_LOCKSCREEN_MEDIA);
         addRemixLooks(resolver);
 
         final int panelStyle = Settings.System.getIntForUser(resolver,
@@ -240,6 +243,10 @@ public class QsPanelStyleSettings extends SettingsPreferenceFragment implements
         // The Remix style picks its own tile shapes, so only its look is offered.
         if (mQsRemixStyle != null) {
             mQsRemixStyle.setVisible(isRemix);
+        }
+        // Only the Remix style styles the lockscreen media card.
+        if (mQsRemixLockscreenMedia != null) {
+            mQsRemixLockscreenMedia.setVisible(isRemix);
         }
     }
 

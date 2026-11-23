@@ -763,6 +763,8 @@
     <string name="qs_panel_style_nothingos" translatable="false">NothingOS</string>
     <string name="qs_panel_style_remix" translatable="false">Remix</string>
     <string name="qs_remix_style_title">Remix style</string>
+    <string name="qs_remix_lockscreen_media_title">Lockscreen media card</string>
+    <string name="qs_remix_lockscreen_media_same">Same as QS</string>
     <string name="qs_remix_style_stock" translatable="false">Stock</string>
     <string name="qs_remix_style_remix" translatable="false">Remix</string>
     <string name="qs_remix_style_compact" translatable="false">Compact</string>
