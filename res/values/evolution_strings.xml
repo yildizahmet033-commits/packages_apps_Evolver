@@ -1720,4 +1720,10 @@
     <!-- Lockscreen lock icon -->
     <string name="lockscreen_hide_lock_icon_title">Hide lock icon</string>
     <string name="lockscreen_hide_lock_icon_summary">Hide the lock and unlock icons on the lockscreen while keeping the fingerprint icon visible</string>
+
+    <!-- Screen saturation and resolution -->
+    <string name="screen_saturation_title">Screen saturation</string>
+    <string name="display_resolution_title">Display resolution</string>
+    <string name="display_resolution_fhd">FHD+ (%1$d × %2$d)</string>
+    <string name="display_resolution_wqhd">WQHD+ (%1$d × %2$d)</string>
 </resources>

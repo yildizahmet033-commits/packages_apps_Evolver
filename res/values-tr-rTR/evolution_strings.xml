@@ -1310,4 +1310,10 @@
     <string name="screenshot_clipboard_only_summary">Depolamak yerine ekran görüntüsünü panoya kopyala</string>
     <string name="hide_status_bar_in_screenshot_title">Ekran görüntülerinde durum çubuğunu gizle</string>
     <string name="hide_status_bar_in_screenshot_summary">Tam ekran görüntülerinden durum çubuğu alanını kırp</string>
+
+    <!-- Screen saturation and resolution -->
+    <string name="screen_saturation_title">Ekran doygunluğu</string>
+    <string name="display_resolution_title">Görüntü çözünürlüğü</string>
+    <string name="display_resolution_fhd">FHD+ (%1$d × %2$d)</string>
+    <string name="display_resolution_wqhd">WQHD+ (%1$d × %2$d)</string>
 </resources>
