@@ -16,6 +16,7 @@
 
 package org.evolution.settings.fragments.themes;
 
+import android.content.ComponentName;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.res.Resources;
@@ -56,7 +57,6 @@ import com.android.settings.SettingsPreferenceFragment;
 import com.bumptech.glide.Glide;
 
 import com.android.internal.util.evolution.ThemeUtils;
-import com.android.internal.util.evolution.Utils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -84,9 +84,10 @@ public class NavigationBarIcons extends SettingsPreferenceFragment {
 
         mThemeUtils = ThemeUtils.getInstance(getActivity());
 
-        mLauncherPackage = Utils.isPackageInstalled(getContext(), "com.google.android.apps.nexuslauncher", false)
-                ? "com.google.android.apps.nexuslauncher"
-                : "com.android.launcher3";
+        // The launcher that draws the taskbar buttons. More than one can be installed.
+        final ComponentName recents = ComponentName.unflattenFromString(
+                getString(com.android.internal.R.string.config_recentsComponentName));
+        mLauncherPackage = recents != null ? recents.getPackageName() : "com.android.launcher3";
 
         mPkgs = mThemeUtils.getOverlayPackagesForCategory(mCategory, mLauncherPackage);
     }
